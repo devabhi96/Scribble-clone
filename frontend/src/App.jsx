@@ -1,6 +1,7 @@
 import "./Landing.css";
 import "./Game.css";
-
+import { useServerWakeup } from "./hooks/useServerWakeup.js";
+import ServerWakeupBanner from "./ServerWakeupBanner.jsx";
 import { useState } from "react";
 import { authFetch } from "./auth.js";
 import { useAuth } from "./hooks/useAuth.js";
@@ -16,7 +17,8 @@ function App() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const auth = useAuth();
+  const wakeup = useServerWakeup();
+  const auth = useAuth(wakeup.isReady);
   const {
     playerId,
     authToken,
@@ -61,9 +63,12 @@ function App() {
     setRoomCode(null)
     game.resetRoomState()
   }
+const banner = <ServerWakeupBanner {...wakeup} />;
 
   if (!roomCode) {
     return (
+        <>
+         {banner}
       <LandingPage
         authRole={authRole}
         authReady={authReady}
@@ -88,10 +93,13 @@ function App() {
         handleCreateRoom={handleCreateRoom}
         handleJoinRoom={handleJoinRoom}
       />
+      </>
     );
   }
 
   return (
+      <>
+      {banner}
     <GamePage
       roomCode={roomCode}
       playerId={playerId}
@@ -100,6 +108,7 @@ function App() {
       isHost={game.isHost}
       stompClient={game.stompClient}
       connected={game.connected}
+      connectionLost={game.connectionLost}
       chatLog={game.chatLog}
       chatLogRef={game.chatLogRef}
       guessInput={game.guessInput}
@@ -122,6 +131,7 @@ function App() {
       handleRoundsChange={game.handleRoundsChange}
       handleExitRoom={handleExitRoom}
     />
+    </>
   );
 }
 

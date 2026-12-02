@@ -18,6 +18,7 @@ export default function GamePage({
   isHost,
   stompClient,
   connected,
+   connectionLost,
   chatLog,
   chatLogRef,
   guessInput,
@@ -78,7 +79,13 @@ export default function GamePage({
     : `${Math.min(currentRound + 1, totalRounds)}/${totalRounds}`;
 
   return (
+
     <div className="game-page">
+              {connectionLost && (
+                <div className="wake-banner wake-failed" role="alert">
+                  ⚠️ Lost connection to the server. The game is paused. Trying to reconnect…
+                </div>
+              )}
       <div className="game-topbar">
         <div className="room-code-block">
           <h1>Room: {roomCode}</h1>

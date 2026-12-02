@@ -8,6 +8,7 @@ const MAX_CHAT_LOG_ENTRIES = 200;
 
 export function useGameSocket({ roomCode, authToken, playerName, playerId }) {
   const [players, setPlayers] = useState([]);
+  const [connectionLost, setConnectionLost] = useState(false);
   const [hostPlayerId, setHostPlayerId] = useState(null);
   const [stompClient, setStompClient] = useState(null);
   const [connected, setConnected] = useState(false);
@@ -57,7 +58,8 @@ export function useGameSocket({ roomCode, authToken, playerName, playerId }) {
       brokerURL: WS_URL,
       connectHeaders: { Authorization: `Bearer ${authToken}` },
       onConnect: () => {
-        setConnected(true);
+             setConnected(true);
+             setConnectionLost(false);
 
         client.subscribe(`/topic/room/${roomCode}/players`, (message) => {
           const data = JSON.parse(message.body);
@@ -117,16 +119,23 @@ export function useGameSocket({ roomCode, authToken, playerName, playerId }) {
           body: JSON.stringify({ roomCode, playerName: playerName.trim() }),
         });
       },
+            onWebSocketClose: () => {
+              if (!client.active) return;
+              setConnected(false);
+              setConnectionLost(true);
+            },
+
       onStompError: (frame) => console.error("STOMP error", frame),
     });
 
     client.activate();
     setStompClient(client);
 
-    return () => {
-      client.deactivate();
-      setConnected(false);
-    };
+     return () => {
+          client.deactivate();
+          setConnected(false);
+          setConnectionLost(false);
+        };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomCode, authToken]);
 
@@ -229,6 +238,7 @@ export function useGameSocket({ roomCode, authToken, playerName, playerId }) {
     isHost,
     stompClient,
     connected,
+    connectionLost,
     chatLog,
     guessInput,
     setGuessInput,

@@ -1,0 +1,27 @@
+.wake-banner {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 1000; width: min(460px, 92vw); padding: 0.75rem 1rem;
+  border-radius: 12px; background: var(--chalk-black-3);
+  border: 2px solid var(--marker-yellow); color: var(--chalk-white);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  font-family: var(--font-body); font-size: 0.9rem;
+  animation: wake-in 0.25s ease-out;
+}
+.wake-row { display: flex; align-items: center; gap: 0.6rem; }
+.wake-spinner {
+  width: 16px; height: 16px; flex: none;
+  border: 3px solid rgba(255,201,74,0.3); border-top-color: var(--marker-yellow);
+  border-radius: 50%; animation: wake-spin 0.8s linear infinite;
+}
+.wake-bar { margin: 0.55rem 0 0.35rem; height: 6px; border-radius: 99px; background: rgba(243,239,227,0.15); overflow: hidden; }
+.wake-bar-fill { height: 100%; background: var(--marker-yellow); border-radius: 99px; transition: width 0.5s linear; }
+.wake-tip { color: var(--chalk-white-dim); }
+.wake-ready {
+  border-color: var(--marker-sky); text-align: center;
+  animation: wake-in 0.25s ease-out, wake-out 0.5s ease-in 2.5s forwards;
+}
+.wake-failed { border-color: var(--marker-coral); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.wake-btn { background: var(--marker-coral); color: #14211d; border: 0; padding: 0.35rem 0.8rem; border-radius: 8px; font-weight: 700; }
+@keyframes wake-spin { to { transform: rotate(360deg); } }
+@keyframes wake-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes wake-out { to { opacity: 0; visibility: hidden; } }

@@ -7,7 +7,7 @@ import { ensureSession, login, register, logout } from "../auth.js";
  *
  * Pure extraction from App.jsx — no behavior changes.
  */
-export function useAuth() {
+export function useAuth(serverReady = true) {
   const [playerId, setPlayerId] = useState(null);
   const [authToken, setAuthToken] = useState(null);
   const [authRole, setAuthRole] = useState("GUEST");
@@ -21,6 +21,7 @@ export function useAuth() {
 
   
   useEffect(() => {
+   if (!serverReady) return;
     ensureSession()
       .then((session) => {
         setPlayerId(session.playerId);
@@ -29,7 +30,7 @@ export function useAuth() {
         setAuthReady(true);
       })
       .catch((err) => setAuthInitError(err.message));
-  }, []);
+  }, [serverReady]);
 
   const applySession = (session) => {
     setPlayerId(session.playerId);
