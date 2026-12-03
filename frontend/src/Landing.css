@@ -43,34 +43,6 @@
   text-align: center;
 }
 
-.landing-title-svg {
-  width: 100%;
-  max-width: 320px;
-  height: auto;
-  margin: 0 auto 0.25rem;
-  display: block;
-}
-
-.landing-title-path {
-  fill: none;
-  stroke: var(--chalk-white);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1400;
-  stroke-dashoffset: 1400;
-  animation: draw-title 1.6s ease forwards;
-}
-
-.landing-underline {
-  stroke: var(--marker-coral);
-  stroke-width: 4;
-  fill: none;
-  stroke-linecap: round;
-  stroke-dasharray: 260;
-  stroke-dashoffset: 260;
-  animation: draw-title 0.6s ease forwards 1.4s;
-}
 
 @keyframes draw-title {
   to { stroke-dashoffset: 0; }
