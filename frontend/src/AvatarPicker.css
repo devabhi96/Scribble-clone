@@ -1,0 +1,73 @@
+.avp {
+  position: relative;
+  width: 100%;
+  margin: 12px 0 52px; /* neeche randomize pill ke liye jagah */
+}
+
+.avp-pick {
+  display: grid;
+  grid-template-columns: 44px 112px 44px;
+  gap: 22px;
+  justify-content: center;
+  align-items: center;
+}
+
+.avp-col {
+  display: grid;
+  gap: 8px;
+}
+
+.avp-big {
+  outline: 3px solid #ffd04a;
+  outline-offset: 4px;
+}
+
+/* 3 x 32 + 2 x 8 = 112, bilkul avatar ki height ke barabar */
+.avp-arrow {
+  height: 32px;
+  border-radius: 10px;
+  border: 1.5px solid #526b60;
+  background: #21382f;
+  color: #f3f0e6;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: border-color 0.12s, transform 0.1s;
+}
+.avp-arrow:hover { border-color: #ffd04a; }
+.avp-arrow:active { transform: scale(0.93); }
+.avp-arrow svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Randomize: avatar ke neeche, beech mein, alag pill button */
+.avp-dice {
+  position: absolute;
+  left: 50%;
+  bottom: -40px;
+  transform: translateX(-50%);
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid #526b60;
+  background: transparent;
+  color: #9eada3;
+  font: 600 14px Nunito, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s;
+}
+.avp-dice:hover { border-color: #f17d6b; color: #f3f0e6; }
+
+.avp-arrow:focus-visible,
+.avp-dice:focus-visible {
+  outline: 3px solid #f3f0e6;
+  outline-offset: 3px;
+}

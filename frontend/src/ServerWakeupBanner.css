@@ -1,3 +1,5 @@
+
+
 .wake-banner {
   position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
   z-index: 1000; width: min(460px, 92vw); padding: 0.75rem 1rem;

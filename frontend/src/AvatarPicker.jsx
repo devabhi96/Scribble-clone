@@ -1,63 +1,56 @@
-import { useState } from 'react'
-import { AVATAR_PRESETS, HAIR_STYLES, MOUTHS } from './avatarPresets.jsx'
+import Avatar, { AVATAR_COUNTS, parseAvatar, randomAvatar } from "./Avatar.jsx";
+import "./AvatarPicker.css";
 
-function AvatarFace({ preset, size = 72 }) {
-  const { skin, hairColor, hairStyle, mouth } = preset
-  return (
-    <svg
-      className="avatar-face"
-      width={size}
-      height={size}
-      viewBox="0 0 84 84"
-    >
-      <circle cx="42" cy="44" r="26" fill={skin} />
-      {HAIR_STYLES[hairStyle](hairColor)}
-      <ellipse className="avatar-eye left" cx="34" cy="42" rx="3" ry="4" fill="#3a2b1e" />
-      <ellipse className="avatar-eye right" cx="50" cy="42" rx="3" ry="4" fill="#3a2b1e" />
-      {MOUTHS[mouth]}
-    </svg>
-  )
-}
+const ROWS = ["color", "face", "outfit"];
 
+const Chevron = ({ dir }) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d={dir < 0 ? "M10 3 L5 8 L10 13" : "M6 3 L11 8 L6 13"} />
+  </svg>
+);
+
+// `index` holds the avatar code string, e.g. "0-3-2".
+// (Prop name kept as `index` so LandingPage needs no change.)
 export default function AvatarPicker({ index, onChange }) {
-  const [spinning, setSpinning] = useState(false)
+  const parts = parseAvatar(index);
 
-  const cycle = (delta) => {
-    const next = (index + delta + AVATAR_PRESETS.length) % AVATAR_PRESETS.length
-    onChange(next)
-  }
-
-  const shuffle = () => {
-    setSpinning(true)
-    const random = Math.floor(Math.random() * AVATAR_PRESETS.length)
-    onChange(random)
-    setTimeout(() => setSpinning(false), 200)
-  }
+  const step = (row, dir) => {
+    const next = [...parts];
+    next[row] = (next[row] + dir + AVATAR_COUNTS[row]) % AVATAR_COUNTS[row];
+    onChange(next.join("-"));
+  };
 
   return (
-    <div className="avatar-picker">
-      <button type="button" className="avatar-arrow" onClick={() => cycle(-1)} aria-label="Previous avatar">
-        ‹
+    <div className="avp">
+      <button
+        type="button"
+        className="avp-dice"
+        onClick={() => onChange(randomAvatar())}
+        aria-label="Randomize avatar"
+        title="Randomize"
+      >
+        🎲
       </button>
 
-      <div className="avatar-frame">
-        <AvatarFace preset={AVATAR_PRESETS[index]} />
-        <button
-          type="button"
-          className="avatar-dice"
-          onClick={shuffle}
-          aria-label="Random avatar"
-          style={{ transform: spinning ? 'rotate(180deg) scale(1.1)' : undefined }}
-        >
-          🎲
-        </button>
+      <div className="avp-pick">
+        <div className="avp-col">
+          {ROWS.map((name, i) => (
+            <button key={name} type="button" className="avp-arrow" onClick={() => step(i, -1)} aria-label={`Previous ${name}`}>
+              <Chevron dir={-1} />
+            </button>
+          ))}
+        </div>
+
+        <Avatar code={index} size={112} className="avp-big" />
+
+        <div className="avp-col">
+          {ROWS.map((name, i) => (
+            <button key={name} type="button" className="avp-arrow" onClick={() => step(i, 1)} aria-label={`Next ${name}`}>
+              <Chevron dir={1} />
+            </button>
+          ))}
+        </div>
       </div>
-
-      <button type="button" className="avatar-arrow" onClick={() => cycle(1)} aria-label="Next avatar">
-        ›
-      </button>
     </div>
-  )
+  );
 }
-
-export { AvatarFace }
