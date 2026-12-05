@@ -118,6 +118,8 @@
   white-space: nowrap;
 }
 
+.player-row.offline { opacity: 0.45; font-style: italic; }
+
 .canvas-panel {
   display: flex;
   flex-direction: column;

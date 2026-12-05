@@ -49,6 +49,8 @@ public class WebSocketEventListener {
             ScheduledFuture<?> removalTask = scheduler.schedule(() -> {
                 room.withLock(() -> {
                     if (room.isDisconnected(info.playerId())) {
+                        room.forgetPlayer(info.playerId());
+                        gameService.handlePlayerRemoved(info.roomCode(),info.playerId());
                         room.getPlayers().remove(info.playerId());
                         room.getScores().remove(info.playerId());
                         room.getPendingRemovals().remove(info.playerId());

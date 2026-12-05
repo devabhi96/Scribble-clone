@@ -11,8 +11,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.locks.ReentrantLock;
 
+
 @Getter
 public class GameRoom {
+    @Setter private boolean paused = false;
     @Setter private int currentRound = 0;
     @Setter private int timeRemainingSeconds = 0;
     private final Set<String> correctGuessers = new HashSet<>();
@@ -50,6 +52,21 @@ public class GameRoom {
 
     private final List<String> currentWordOptions = new ArrayList<>();
 
+    public int connectedCount(){
+        return (int) players.keySet().stream().filter(id -> !disconnectedPlayers.contains(id)).count();
+    }
+
+    public List<String> connectedPlayersIds(){
+        return players.keySet().stream().filter(id -> !disconnectedPlayers.contains(id)).toList();
+    }
+
+    public void forgetPlayer(String playerId){
+        players.remove(playerId);
+        scores.remove(playerId);
+        disconnectedPlayers.remove(playerId);
+        pendingRemovals.remove(playerId);
+        reassignHostIfNeeded(playerId);
+    }
     public GameRoom(String roomCode){
         this.roomCode = roomCode;
     }
@@ -93,7 +110,8 @@ public class GameRoom {
             int score = scores.getOrDefault(id, 0);
             boolean isDrawing = id.equals(currentDrawerId);
             boolean guessed = correctGuessers.contains(id);
-            result.add(new PlayerDto(id, name, score, isDrawing, guessed));
+            boolean connected = !disconnectedPlayers.contains(id);
+            result.add(new PlayerDto(id, name, score, isDrawing, guessed,connected));
         }
         return result;
     }
@@ -163,7 +181,7 @@ public class GameRoom {
 
     public void reassignHostIfNeeded(String removedPlayerId) {
         if (removedPlayerId != null && removedPlayerId.equals(hostPlayerId)) {
-            hostPlayerId = players.keySet().stream().findFirst().orElse(null);
+            hostPlayerId = players.keySet().stream().filter(id -> !disconnectedPlayers.contains(id)).findFirst().orElse(players.keySet().stream().findFirst().orElse(null));
         }
     }
 

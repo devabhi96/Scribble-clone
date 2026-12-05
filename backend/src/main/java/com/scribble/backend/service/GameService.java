@@ -24,6 +24,8 @@ import java.util.List;
 
 @Service
 public class GameService {
+    private static final int AUTO_RESUME_DELAY_SECONDS = 3;
+    private static final String AUTO_RESUME_KEY_SUFFIX = ":auto-resume";
     private static final int ROUND_DURATION_SECONDS = 60;
     private static final int CHOOSE_WORD_DURATION_SECONDS = 15;
     private static final int HINT_INTERVAL_SECONDS = 15;
@@ -46,12 +48,43 @@ public class GameService {
         this.guessRateLimiter = guessRateLimiter;
     }
 
+    public void maybeAutoResume(String roomCode) {
+        GameRoom room = roomService.getRoom(roomCode);
+        if (room == null) return;
+
+        room.withLock(() -> {
+            if (!room.isPaused() || room.connectedCount() < 2) return;
+            String key = roomCode + AUTO_RESUME_KEY_SUFFIX;
+            if (activeTimers.containsKey(key)) return; // already scheduled
+
+            messagingTemplate.convertAndSend("/topic/room/" + roomCode + "/chat",
+                    new ChatOrGuessBroadcast("System", "Player is back! Resuming in "
+                            + AUTO_RESUME_DELAY_SECONDS + "s...", false));
+
+            ScheduledFuture<?> f = scheduler.schedule(() -> room.withLock(() -> {
+                activeTimers.remove(key);
+                if (room.isPaused() && room.connectedCount() >= 2) beginOrResume(room);
+            }), AUTO_RESUME_DELAY_SECONDS, TimeUnit.SECONDS);
+
+            activeTimers.put(key, f);
+        });
+    }
+
+    private void cancelAutoResume(String roomCode) {
+        ScheduledFuture<?> f = activeTimers.remove(roomCode + AUTO_RESUME_KEY_SUFFIX);
+        if (f != null) f.cancel(false);
+    }
     public void startGame(String roomCode, String playerId) {
         GameRoom room = roomService.getRoom(roomCode);
         if (room == null) return;
 
         room.withLock(() -> {
             if (!room.isHost(playerId)) return;
+
+            GameRoom.GameState s = room.getState();
+            if (s != GameRoom.GameState.WAITING && s != GameRoom.GameState.GAME_OVER) return;
+            if (room.connectedCount() < 2) return;
+            beginOrResume(room);
 
             // Fix: Check raw total players to bypass stale reconnect flags that block resuming
             if (room.getPlayers().size() < 2) return;
@@ -76,6 +109,30 @@ public class GameService {
             startTurn(room);
         });
     }
+
+    public void beginOrResume(GameRoom room){
+        String roomCode = room.getRoomCode();
+        cancelDrawerGraceTimer(roomCode);
+        cancelAutoResume(roomCode);
+
+        boolean isResume = room.isPaused();
+        room.setPaused(false);
+
+        room.getTurnOrder().clear();
+        room.getTurnOrder().addAll(room.connectedPlayersIds());
+
+        if(!isResume){
+            room.setCurrentTurnIndex(0);
+            room.setCurrentRound(0);
+        }
+        else if(room.getCurrentTurnIndex() >= room.getTurnOrder().size()){
+            room.setCurrentTurnIndex(0);
+            room.setCurrentRound(room.getCurrentRound() + 1);
+        }
+        startTurn(room);
+
+    }
+
 
     public void updateSettings(String roomCode, String playerId, int totalRounds, boolean infiniteRounds) {
         GameRoom room = roomService.getRoom(roomCode);
@@ -247,7 +304,8 @@ public class GameService {
                         room.getCurrentRound(),
                         room.getTotalRounds(),
                         room.isInfiniteRounds(),
-                        revealed
+                        revealed,
+                        room.isPaused()
                 )
         );
     }
@@ -311,6 +369,7 @@ public class GameService {
     }
 
     private void advanceTurn(GameRoom room){
+       if(room.getState() != GameRoom.GameState.ROUND_END) return;
         cancelDrawerGraceTimer(room.getRoomCode());
         room.resetCorrectGuessers();
         room.setCurrentWord(null);
@@ -346,27 +405,11 @@ public class GameService {
         if (room == null) return;
 
         room.withLock(() -> {
-            long activePlayers = room.getPlayers().keySet().stream()
-                    .filter(id -> !room.isDisconnected(id))
-                    .count();
-
             boolean gameInProgress = room.getState() != GameRoom.GameState.WAITING
                     && room.getState() != GameRoom.GameState.GAME_OVER;
 
-            if (activePlayers < 2 && gameInProgress) {
-                cancelTimer(room.getRoomCode());
-                cancelDrawerGraceTimer(roomCode);
-                room.setState(GameRoom.GameState.WAITING);
-                room.setCurrentDrawerId(null);
-                room.setCurrentWord(null);
-                room.clearStrokes();
-                room.resetHints();
-                broadcastState(room);
-
-                messagingTemplate.convertAndSend(
-                        "/topic/room/" + roomCode + "/chat",
-                        new ChatOrGuessBroadcast("System", "Not enough players! Game paused.", false)
-                );
+            if (room.connectedCount() < 2 && gameInProgress) {
+                pauseGame(room, "Not enough players! Game paused. Waiting for someone to join...");
                 return;
             }
 
@@ -375,15 +418,32 @@ public class GameService {
                     || room.getState() == GameRoom.GameState.CHOOSING_WORD;
 
             if (isDrawer && roundActive) {
-                messagingTemplate.convertAndSend(
-                        "/topic/room/" + roomCode + "/chat",
-                        new ChatOrGuessBroadcast("System", "Drawer disconnected! Skipping in 10s...", false)
-                );
+                messagingTemplate.convertAndSend("/topic/room/" + roomCode + "/chat",
+                        new ChatOrGuessBroadcast("System", "Drawer disconnected! Skipping in 10s...", false));
                 scheduleDrawerGrace(room, playerId);
             } else if (roundActive) {
                 checkRoundCompletion(room);
             }
         });
+    }
+
+    private void pauseGame(GameRoom room, String reason) {
+        String roomCode = room.getRoomCode();
+        cancelTimer(roomCode);
+        cancelDrawerGraceTimer(roomCode);
+        cancelAutoResume(roomCode);
+
+        room.setPaused(true);
+        room.setState(GameRoom.GameState.WAITING);
+        room.setCurrentDrawerId(null);
+        room.setCurrentWord(null);
+        room.resetCorrectGuessers();
+        room.clearStrokes();
+        room.resetHints();
+        broadcastState(room);
+
+        messagingTemplate.convertAndSend("/topic/room/" + roomCode + "/chat",
+                new ChatOrGuessBroadcast("System", reason, false));
     }
 
     private void scheduleDrawerGrace(GameRoom room, String playerId) {
@@ -431,6 +491,12 @@ public class GameService {
 
             boolean gameInProgress = room.getState() != GameRoom.GameState.WAITING
                     && room.getState() != GameRoom.GameState.GAME_OVER;
+
+            if (room.connectedCount() < 2 && gameInProgress) {
+                pauseGame(room, "Not enough players! Game paused.");
+            } else if (room.getState() == GameRoom.GameState.DRAWING) {
+                checkRoundCompletion(room);
+            }
 
             if (room.getPlayers().size() < 2 && gameInProgress) {
                 cancelTimer(room.getRoomCode());

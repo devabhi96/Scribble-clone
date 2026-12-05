@@ -42,6 +42,7 @@ export default function GamePage({
   handleExitRoom,
 }) {
   const isDrawer = currentDrawerId === playerId;
+  const connectedCount = players.filter((p) => p.connected).length;
   const settingsLocked = gameState === 'DRAWING' || gameState === 'CHOOSING_WORD' || gameState === 'ROUND_END';
 
   const getStatusMessage = () => {
@@ -142,12 +143,13 @@ export default function GamePage({
         <div className="panel players-panel">
           <h3>Players ({players.length})</h3>
           {sortedPlayers.map((p) => (
-            <div key={p.id} className={`player-row ${p.isDrawing ? 'drawing' : ''}`}>
+            <div key={p.id} className={`player-row ${p.isDrawing ? 'drawing' : ''} ${p.connected ? '' : 'offline'}`}>
               <span className="name">
                 {p.name}
                 {p.id === hostPlayerId && ' 👑'}
                 {p.isDrawing && ' ✏️'}
                 {p.hasGuessedCorrectly && ' ✅'}
+                 {!p.connected && ' (reconnecting…)'}
               </span>
               <span>{p.score}</span>
             </div>

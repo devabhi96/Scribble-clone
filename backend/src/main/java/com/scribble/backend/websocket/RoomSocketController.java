@@ -38,22 +38,27 @@ public class RoomSocketController {
         // playerId always comes from the authenticated JWT identity, never from the
         // client-supplied payload — otherwise anyone could claim to be anyone.
         String playerId = principal.getName();
+        String code = roomCode.toUpperCase();
 
-        GameRoom room = roomService.getRoom(roomCode.toUpperCase());
+        GameRoom room = roomService.getRoom(code);
         if (room == null) return;
 
-        roomService.registerSession(sessionId, roomCode.toUpperCase(), playerId);
-        boolean wasReconnect = roomService.joinRoom(roomCode.toUpperCase(), playerId, message.playerName());
+        roomService.registerSession(sessionId, code, playerId);
+        boolean wasReconnect = roomService.joinRoom(code, playerId, message.playerName());
 
         room.withLock(() -> messagingTemplate.convertAndSend(
-                "/topic/room/" + roomCode.toUpperCase() + "/players",
+                "/topic/room/" + code + "/players",
                 new PlayerListMessage(room.toPlayerDtos(), room.getHostPlayerId())
         ));
 
         if (wasReconnect) {
-            gameService.cancelDrawerGraceTimer(roomCode.toUpperCase());
+            gameService.cancelDrawerGraceTimer(code);
             sendSyncToPlayer(room, playerId);
         }
+
+        // NEW: reconnect ho ya bilkul naya join, agar game paused hai aur ab
+        // kaafi players hain toh server khud resume schedule karega.
+        gameService.maybeAutoResume(code);
     }
 
     private void sendSyncToPlayer(GameRoom room, String playerId) {
@@ -70,7 +75,8 @@ public class RoomSocketController {
                     room.getCurrentRound(),
                     room.getTotalRounds(),
                     room.isInfiniteRounds(),
-                    revealed
+                    revealed,
+                    room.isPaused()   // NEW: last argument
             );
             messagingTemplate.convertAndSendToUser(playerId, "/queue/state-sync", state);
 

@@ -8,6 +8,6 @@ public record GameStateMessage (
         int currentRound,
         int totalRounds,
         boolean infiniteRounds,
-        String revealedWord
-
+        String revealedWord,
+        boolean paused
 ){}
