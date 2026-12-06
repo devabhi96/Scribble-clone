@@ -1,5 +1,5 @@
 import DrawingCanvas from "../DrawingCanvas.jsx";
-import Avatar from "../Avatar.jsx"; 
+import Avatar from "../Avatar.jsx";
 
 const STATE_LABELS = {
   WAITING: 'Waiting',
@@ -19,7 +19,7 @@ export default function GamePage({
   isHost,
   stompClient,
   connected,
-   connectionLost,
+  connectionLost,
   chatLog,
   chatLogRef,
   guessInput,
@@ -81,13 +81,12 @@ export default function GamePage({
     : `${Math.min(currentRound + 1, totalRounds)}/${totalRounds}`;
 
   return (
-
     <div className="game-page">
-              {connectionLost && (
-                <div className="wake-banner wake-failed" role="alert">
-                  ⚠️ Lost connection to the server. The game is paused. Trying to reconnect…
-                </div>
-              )}
+      {connectionLost && (
+        <div className="wake-banner wake-failed" role="alert">
+          ⚠️ Lost connection to the server. The game is paused. Trying to reconnect…
+        </div>
+      )}
       <div className="game-topbar">
         <div className="room-code-block">
           <h1>Room: {roomCode}</h1>
@@ -146,12 +145,12 @@ export default function GamePage({
           {sortedPlayers.map((p) => (
             <div key={p.id} className={`player-row ${p.isDrawing ? 'drawing' : ''} ${p.connected ? '' : 'offline'}`}>
               <span className="name">
-                <Avatar code={p.avatar} size={28}/>
+                <Avatar code={p.avatar} size={28} />
                 {p.name}
                 {p.id === hostPlayerId && ' 👑'}
                 {p.isDrawing && ' ✏️'}
                 {p.hasGuessedCorrectly && ' ✅'}
-                 {!p.connected && ' (reconnecting…)'}
+                {!p.connected && ' (reconnecting…)'}
               </span>
               <span>{p.score}</span>
             </div>
@@ -220,7 +219,10 @@ export default function GamePage({
           <div className="chat-log" ref={chatLogRef}>
             {chatLog.map((entry, i) => (
               <div key={entry.id || i} className={`chat-entry ${entry.wasCorrectGuess ? 'correct' : ''} ${entry.playerName === 'System' ? 'system-msg' : ''}`}>
-                <span className="author">{entry.playerName}:</span> {entry.message}
+                {entry.avatar && <Avatar code={entry.avatar} size={28} />}
+                <div className="chat-text">
+                  <span className="author">{entry.playerName}:</span> {entry.message}
+                </div>
               </div>
             ))}
           </div>

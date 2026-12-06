@@ -135,6 +135,10 @@ public class GameRoom {
     public void clearStrokes() {
         strokeHistory.clear();
     }
+    public String getAvatar(String playerId) {
+        return avatars.getOrDefault(playerId, "0-0-0");
+    }
+
 
     public List<DrawBatchMessage> getStrokeHistorySnapshot() {
         return new ArrayList<>(strokeHistory);

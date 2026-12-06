@@ -315,7 +315,7 @@ public class GameService {
         if (room == null) return;
         if (guessText == null || guessText.isBlank()) return;
         if (guessText.length() > 200) return; // reject absurdly long payloads outright
-        if (!guessRateLimiter.allow(playerId)) return; // too many guesses too fast — silently drop
+        if (!guessRateLimiter.allow(playerId)) return; // too many guesses too fast, silently drop
 
         room.withLock(() -> {
             if (room.getState() != GameRoom.GameState.DRAWING) return;
@@ -323,6 +323,7 @@ public class GameService {
             if (room.getCorrectGuessers().contains(playerId)) return;
 
             String playerName = room.getPlayers().get(playerId);
+            String avatar = room.getAvatar(playerId);
             boolean correct = guessText.trim().equalsIgnoreCase(room.getCurrentWord());
 
             if (correct) {
@@ -334,7 +335,7 @@ public class GameService {
 
                 messagingTemplate.convertAndSend(
                         "/topic/room/" + roomCode + "/chat",
-                        new ChatOrGuessBroadcast(playerName, "guessed the word!", true)
+                        new ChatOrGuessBroadcast(playerName, "guessed the word!", true, avatar)
                 );
                 broadcastPlayers(room);
 
@@ -342,11 +343,13 @@ public class GameService {
             } else {
                 messagingTemplate.convertAndSend(
                         "/topic/room/" + roomCode + "/chat",
-                        new ChatOrGuessBroadcast(playerName, guessText, false)
+                        new ChatOrGuessBroadcast(playerName, guessText, false, avatar)
                 );
             }
         });
     }
+
+
 
     private void checkRoundCompletion(GameRoom room) {
         int activePlayersCount = (int) room.getPlayers().keySet().stream()

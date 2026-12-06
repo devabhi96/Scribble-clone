@@ -289,3 +289,17 @@
   cursor: not-allowed;
   opacity: 0.5;
 }
+
+.chat-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: var(--chalk-white);
+}
+
+.chat-text {
+  min-width: 0;
+  overflow-wrap: anywhere;   /* long words don't push the avatar out */
+}
