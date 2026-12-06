@@ -6,7 +6,9 @@ const WS_URL = import.meta.env.VITE_WS_URL || "ws://localhost:8080/ws";
 // game session doesn't grow this array (and the DOM list rendering it) forever.
 const MAX_CHAT_LOG_ENTRIES = 200;
 
-export function useGameSocket({ roomCode, authToken, playerName, playerId }) {
+
+
+export function useGameSocket({ roomCode, authToken, playerName, playerId , avatar }) {
   const [players, setPlayers] = useState([]);
   const [connectionLost, setConnectionLost] = useState(false);
   const [hostPlayerId, setHostPlayerId] = useState(null);
@@ -113,10 +115,11 @@ export function useGameSocket({ roomCode, authToken, playerName, playerId }) {
           const data = JSON.parse(message.body);
           canvasRef.current?.drawRemoteBatch(data);
         });
-
+        
         client.publish({
           destination: `/app/room/${roomCode}/join`,
-          body: JSON.stringify({ roomCode, playerName: playerName.trim() }),
+          body: JSON.stringify({ roomCode, playerName: playerName.trim(),avatar }),
+        
         });
       },
             onWebSocketClose: () => {

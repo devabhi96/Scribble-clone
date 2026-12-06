@@ -60,7 +60,18 @@ public class GameRoom {
         return players.keySet().stream().filter(id -> !disconnectedPlayers.contains(id)).toList();
     }
 
+    private static final java.util.regex.Pattern AVATAR_PATTERN =
+            java.util.regex.Pattern.compile("^\\d{1,2}-\\d{1,2}-\\d{1,2}$");
+    private final Map<String, String> avatars = Collections.synchronizedMap(new HashMap<>());
+
+    public void setAvatar(String playerId, String avatar) {
+        // client se aata hai, isliye format validate karo
+        boolean valid = avatar != null && AVATAR_PATTERN.matcher(avatar).matches();
+        avatars.put(playerId, valid ? avatar : "0-0-0");
+    }
+
     public void forgetPlayer(String playerId){
+        avatars.remove(playerId);
         players.remove(playerId);
         scores.remove(playerId);
         disconnectedPlayers.remove(playerId);
@@ -111,7 +122,8 @@ public class GameRoom {
             boolean isDrawing = id.equals(currentDrawerId);
             boolean guessed = correctGuessers.contains(id);
             boolean connected = !disconnectedPlayers.contains(id);
-            result.add(new PlayerDto(id, name, score, isDrawing, guessed,connected));
+            String avatar = avatars.getOrDefault(id, "0-0-0");
+            result.add(new PlayerDto(id, name, score, isDrawing, guessed, connected, avatar));
         }
         return result;
     }

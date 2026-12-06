@@ -1,4 +1,5 @@
 import DrawingCanvas from "../DrawingCanvas.jsx";
+import Avatar from "../Avatar.jsx"; 
 
 const STATE_LABELS = {
   WAITING: 'Waiting',
@@ -145,6 +146,7 @@ export default function GamePage({
           {sortedPlayers.map((p) => (
             <div key={p.id} className={`player-row ${p.isDrawing ? 'drawing' : ''} ${p.connected ? '' : 'offline'}`}>
               <span className="name">
+                <Avatar code={p.avatar} size={28}/>
                 {p.name}
                 {p.id === hostPlayerId && ' 👑'}
                 {p.isDrawing && ' ✏️'}

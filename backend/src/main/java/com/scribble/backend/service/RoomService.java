@@ -60,8 +60,11 @@ public class RoomService {
         return code;
     }
 
-
     public boolean joinRoom(String roomCode, String playerId, String playerName) {
+        return joinRoom(roomCode, playerId, playerName, null);
+    }
+
+    public boolean joinRoom(String roomCode, String playerId, String playerName, String avatar) {
         GameRoom room = rooms.get(roomCode);
         if (room == null) {
             throw new IllegalArgumentException("Room code not found " + roomCode);
@@ -71,7 +74,8 @@ public class RoomService {
         room.withLock(() -> {
             wasAlreadyPresent[0] = room.getPlayers().containsKey(playerId);
             room.getPlayers().put(playerId, playerName);
-            room.setHostIfAbsent(playerId); // first joiner becomes host, if none yet
+            room.setAvatar(playerId, avatar);   // NEW
+            room.setHostIfAbsent(playerId);     // first joiner becomes host, if none yet
             if (wasAlreadyPresent[0]) {
                 room.markReconnected(playerId);
             }
@@ -79,6 +83,8 @@ public class RoomService {
         lastActivity.put(roomCode, Instant.now());
         return wasAlreadyPresent[0];
     }
+
+
 
     public void registerSession(String sessionId, String roomCode, String playerId) {
         sessions.put(sessionId, new SessionInfo(roomCode, playerId));

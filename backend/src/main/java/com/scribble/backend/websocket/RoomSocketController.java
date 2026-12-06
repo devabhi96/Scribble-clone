@@ -36,7 +36,7 @@ public class RoomSocketController {
                            Principal principal) {
 
         // playerId always comes from the authenticated JWT identity, never from the
-        // client-supplied payload — otherwise anyone could claim to be anyone.
+        // client-supplied payload, otherwise anyone could claim to be anyone.
         String playerId = principal.getName();
         String code = roomCode.toUpperCase();
 
@@ -44,7 +44,7 @@ public class RoomSocketController {
         if (room == null) return;
 
         roomService.registerSession(sessionId, code, playerId);
-        boolean wasReconnect = roomService.joinRoom(code, playerId, message.playerName());
+        boolean wasReconnect = roomService.joinRoom(code, playerId, message.playerName(), message.avatar());
 
         room.withLock(() -> messagingTemplate.convertAndSend(
                 "/topic/room/" + code + "/players",
@@ -56,8 +56,7 @@ public class RoomSocketController {
             sendSyncToPlayer(room, playerId);
         }
 
-        // NEW: reconnect ho ya bilkul naya join, agar game paused hai aur ab
-        // kaafi players hain toh server khud resume schedule karega.
+        // If the game is paused and enough players are connected again, auto-resume
         gameService.maybeAutoResume(code);
     }
 
@@ -76,7 +75,7 @@ public class RoomSocketController {
                     room.getTotalRounds(),
                     room.isInfiniteRounds(),
                     revealed,
-                    room.isPaused()   // NEW: last argument
+                    room.isPaused()
             );
             messagingTemplate.convertAndSendToUser(playerId, "/queue/state-sync", state);
 

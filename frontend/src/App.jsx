@@ -1,11 +1,12 @@
 import "./Landing.css";
 import "./Game.css";
+import { useState } from "react";
 import { useServerWakeup } from "./hooks/useServerWakeup.js";
 import ServerWakeupBanner from "./ServerWakeupBanner.jsx";
-import { useState } from "react";
 import { authFetch } from "./auth.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useGameSocket } from "./hooks/useGameSocket.js";
+import { DEFAULT_AVATAR } from "./Avatar.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
 import GamePage from "./pages/GamePage.jsx";
 
@@ -13,7 +14,7 @@ function App() {
   const [roomCode, setRoomCode] = useState(null);
   const [playerName, setPlayerName] = useState("");
   const [joinCodeInput, setJoinCodeInput] = useState("");
-  const [avatarIndex, setAvatarIndex] = useState(0);
+  const [avatarIndex, setAvatarIndex] = useState(DEFAULT_AVATAR);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -37,7 +38,13 @@ function App() {
     handleLogout,
   } = auth;
 
-  const game = useGameSocket({ roomCode, authToken, playerName, playerId });
+  const game = useGameSocket({
+    roomCode,
+    authToken,
+    playerName,
+    playerId,
+    avatar: avatarIndex,
+  });
 
   const handleCreateRoom = () => {
     if (!playerName.trim()) { setError('Enter your name first'); return }
@@ -63,74 +70,75 @@ function App() {
     setRoomCode(null)
     game.resetRoomState()
   }
-const banner = <ServerWakeupBanner {...wakeup} />;
+
+  const banner = <ServerWakeupBanner {...wakeup} />;
 
   if (!roomCode) {
     return (
-        <>
-         {banner}
-      <LandingPage
-        authRole={authRole}
-        authReady={authReady}
-        showLogin={showLogin}
-        setShowLogin={setShowLogin}
-        loginUsername={loginUsername}
-        setLoginUsername={setLoginUsername}
-        loginPassword={loginPassword}
-        setLoginPassword={setLoginPassword}
-        authError={authError}
-        handleLogin={handleLogin}
-        handleRegister={handleRegister}
-        handleLogout={handleLogout}
-        avatarIndex={avatarIndex}
-        setAvatarIndex={setAvatarIndex}
-        playerName={playerName}
-        setPlayerName={setPlayerName}
-        joinCodeInput={joinCodeInput}
-        setJoinCodeInput={setJoinCodeInput}
-        loading={loading}
-        error={error || authInitError}
-        handleCreateRoom={handleCreateRoom}
-        handleJoinRoom={handleJoinRoom}
-      />
+      <>
+        {banner}
+        <LandingPage
+          authRole={authRole}
+          authReady={authReady}
+          showLogin={showLogin}
+          setShowLogin={setShowLogin}
+          loginUsername={loginUsername}
+          setLoginUsername={setLoginUsername}
+          loginPassword={loginPassword}
+          setLoginPassword={setLoginPassword}
+          authError={authError}
+          handleLogin={handleLogin}
+          handleRegister={handleRegister}
+          handleLogout={handleLogout}
+          avatarIndex={avatarIndex}
+          setAvatarIndex={setAvatarIndex}
+          playerName={playerName}
+          setPlayerName={setPlayerName}
+          joinCodeInput={joinCodeInput}
+          setJoinCodeInput={setJoinCodeInput}
+          loading={loading}
+          error={error || authInitError}
+          handleCreateRoom={handleCreateRoom}
+          handleJoinRoom={handleJoinRoom}
+        />
       </>
     );
   }
 
   return (
-      <>
+    <>
       {banner}
-    <GamePage
-      roomCode={roomCode}
-      playerId={playerId}
-      players={game.players}
-      hostPlayerId={game.hostPlayerId}
-      isHost={game.isHost}
-      stompClient={game.stompClient}
-      connected={game.connected}
-      connectionLost={game.connectionLost}
-      chatLog={game.chatLog}
-      chatLogRef={game.chatLogRef}
-      guessInput={game.guessInput}
-      setGuessInput={game.setGuessInput}
-      gameState={game.gameState}
-      maskedWord={game.maskedWord}
-      actualWord={game.actualWord}
-      timeRemaining={game.timeRemaining}
-      currentDrawerId={game.currentDrawerId}
-      wordChoices={game.wordChoices}
-      currentRound={game.currentRound}
-      totalRounds={game.totalRounds}
-      infiniteRounds={game.infiniteRounds}
-      revealedWord={game.revealedWord}
-      autoResumeTimer={game.autoResumeTimer}
-      canvasRef={game.canvasRef}
-      handleSubmitGuess={game.handleSubmitGuess}
-      handleStartGame={game.handleStartGame}
-      handleChooseWord={game.handleChooseWord}
-      handleRoundsChange={game.handleRoundsChange}
-      handleExitRoom={handleExitRoom}
-    />
+      <GamePage
+        roomCode={roomCode}
+        playerId={playerId}
+        players={game.players}
+        hostPlayerId={game.hostPlayerId}
+        isHost={game.isHost}
+        stompClient={game.stompClient}
+        connected={game.connected}
+        connectionLost={game.connectionLost}
+        chatLog={game.chatLog}
+        chatLogRef={game.chatLogRef}
+        guessInput={game.guessInput}
+        setGuessInput={game.setGuessInput}
+        gameState={game.gameState}
+        maskedWord={game.maskedWord}
+        actualWord={game.actualWord}
+        timeRemaining={game.timeRemaining}
+        currentDrawerId={game.currentDrawerId}
+        wordChoices={game.wordChoices}
+        currentRound={game.currentRound}
+        totalRounds={game.totalRounds}
+        infiniteRounds={game.infiniteRounds}
+        revealedWord={game.revealedWord}
+        paused={game.paused}
+        canvasRef={game.canvasRef}
+        handleSubmitGuess={game.handleSubmitGuess}
+        handleStartGame={game.handleStartGame}
+        handleChooseWord={game.handleChooseWord}
+        handleRoundsChange={game.handleRoundsChange}
+        handleExitRoom={handleExitRoom}
+      />
     </>
   );
 }
