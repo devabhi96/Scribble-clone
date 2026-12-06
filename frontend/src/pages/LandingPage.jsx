@@ -1,5 +1,6 @@
 import AvatarPicker from "../AvatarPicker.jsx";
 import Logo from "../Logo.jsx";
+import Mascots from "../Mascots.jsx";
 
 export default function LandingPage({
   authRole,
@@ -37,6 +38,7 @@ export default function LandingPage({
 
       <div className="landing-card">
         <Logo />
+        <Mascots />
 
         <p className="landing-subtitle">Draw. Guess. Repeat.</p>
 

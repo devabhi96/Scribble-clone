@@ -233,3 +233,60 @@
   transform: rotate(-10deg) scale(0.92);
 }
 .link-btn { background: none; border: none; text-decoration: underline; cursor: pointer; color: inherit; padding: 0; font: inherit; }
+
+/* ---------- life ---------- */
+.logo__ch {
+  display: inline-block;
+  animation: logo-wave 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.09s);
+}
+@keyframes logo-wave {
+  0%, 55%, 100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-7px) rotate(-4deg); }
+}
+.logo__line path {
+  stroke-dasharray: 100;
+  animation: line-draw 3.6s ease-in-out infinite;
+}
+@keyframes line-draw {
+  0% { stroke-dashoffset: 100; }
+  40%, 100% { stroke-dashoffset: 0; }
+}
+
+.mascots { display: flex; justify-content: center; gap: 6px; margin: 0.9rem 0 0.2rem; }
+.mascot {
+  display: block;
+  cursor: pointer;
+  animation: mascot-bob 1.7s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.23s);   /* qatar ek saath nahi, lehar jaisi hilti hai */
+}
+.mascot:hover { animation: mascot-hop 0.5s ease-out; }
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+@keyframes mascot-hop {
+  40% { transform: translateY(-16px) scale(1.12, 0.92); }
+  70% { transform: translateY(0) scale(0.95, 1.08); }
+}
+
+/* doodles: halka kaanpna (hand-drawn "boil") + dheere dheere tairna */
+.landing-doodles svg {
+  animation: doodle-boil 0.7s steps(1) infinite, doodle-drift 8s ease-in-out infinite alternate;
+}
+.doodle-2, .doodle-4 { animation-delay: -0.3s, -4s; animation-direction: normal, alternate-reverse; }
+@keyframes doodle-boil { 0% { rotate: -3deg; } 33% { rotate: 2deg; } 66% { rotate: -1deg; } }
+@keyframes doodle-drift { from { translate: 0 0; } to { translate: 14px -20px; } }
+
+.landing-card { animation: card-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes card-pop {
+  from { opacity: 0; transform: translateY(24px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.marker-btn:hover:not(:disabled) { animation: btn-wiggle 0.4s ease-in-out; }
+@keyframes btn-wiggle { 25% { rotate: -1.5deg; } 75% { rotate: 1.5deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .logo__ch, .logo__line path, .mascot, .landing-doodles svg,
+  .landing-card, .marker-btn { animation: none !important; }
+}

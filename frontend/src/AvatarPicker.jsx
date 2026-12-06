@@ -3,11 +3,16 @@ import "./AvatarPicker.css";
 
 const ROWS = ["color", "face", "outfit"];
 
-const Chevron = ({ dir }) => (
-  <svg viewBox="0 0 16 16" aria-hidden="true">
-    <path d={dir < 0 ? "M10 3 L5 8 L10 13" : "M6 3 L11 8 L6 13"} />
-  </svg>
-);
+// Chunky chevron: thick dark outline path underneath, light path on top
+const Chevron = ({ dir }) => {
+  const d = dir < 0 ? "M10 3 L5 8 L10 13" : "M6 3 L11 8 L6 13";
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path className="outline" d={d} />
+      <path className="fill" d={d} />
+    </svg>
+  );
+};
 
 // `index` holds the avatar code string, e.g. "0-3-2".
 // (Prop name kept as `index` so LandingPage needs no change.)
@@ -22,16 +27,6 @@ export default function AvatarPicker({ index, onChange }) {
 
   return (
     <div className="avp">
-      <button
-        type="button"
-        className="avp-dice"
-        onClick={() => onChange(randomAvatar())}
-        aria-label="Randomize avatar"
-        title="Randomize"
-      >
-        🎲
-      </button>
-
       <div className="avp-pick">
         <div className="avp-col">
           {ROWS.map((name, i) => (
@@ -41,7 +36,8 @@ export default function AvatarPicker({ index, onChange }) {
           ))}
         </div>
 
-        <Avatar code={index} size={112} className="avp-big" />
+        {/* key = code, so the avatar re-mounts and "pops" on every change */}
+        <Avatar key={index} code={index} size={130} variant="sticker" className="avp-big" />
 
         <div className="avp-col">
           {ROWS.map((name, i) => (
@@ -51,6 +47,18 @@ export default function AvatarPicker({ index, onChange }) {
           ))}
         </div>
       </div>
+
+      {/* The button itself never moves; only the inner icon spins. That keeps the
+          hover area stable, so the roll animation can't flicker on and off. */}
+      <button
+        type="button"
+        className="avp-dice"
+        onClick={() => onChange(randomAvatar())}
+        aria-label="Randomize avatar"
+        title="Randomize"
+      >
+        <span className="avp-dice__icon">🎲</span>
+      </button>
     </div>
   );
 }

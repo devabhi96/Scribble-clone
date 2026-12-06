@@ -1,73 +1,104 @@
 .avp {
   position: relative;
   width: 100%;
-  margin: 12px 0 52px; /* neeche randomize pill ke liye jagah */
+  margin: 12px 0 56px; /* room for the dice below */
 }
 
 .avp-pick {
   display: grid;
-  grid-template-columns: 44px 112px 44px;
-  gap: 22px;
+  grid-template-columns: 48px 130px 48px;
+  gap: 14px;
   justify-content: center;
   align-items: center;
 }
 
-.avp-col {
-  display: grid;
-  gap: 8px;
-}
+.avp-col { display: grid; gap: 5px; }
 
+/* the big character: pops in on change, shivers like hand-drawn frames */
 .avp-big {
-  outline: 3px solid #ffd04a;
-  outline-offset: 4px;
+  animation: avp-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1), avp-shiver 0.8s steps(1) infinite;
+}
+@keyframes avp-pop { from { scale: 0.6; } to { scale: 1; } }
+@keyframes avp-shiver {
+  0%   { rotate: -2deg;  translate: 0 0; }
+  25%  { rotate: 1.5deg; translate: 1px -1px; }
+  50%  { rotate: -1deg;  translate: -1px 0; }
+  75%  { rotate: 2deg;   translate: 0 -1px; }
 }
 
-/* 3 x 32 + 2 x 8 = 112, bilkul avatar ki height ke barabar */
+/* 3 x 40 + 2 x 5 = 130 = avatar height (26 rows x 5px) */
 .avp-arrow {
-  height: 32px;
-  border-radius: 10px;
-  border: 1.5px solid #526b60;
-  background: #21382f;
-  color: #f3f0e6;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
   display: grid;
   place-items: center;
-  padding: 0;
-  transition: border-color 0.12s, transform 0.1s;
+  animation: arrow-shiver 0.6s steps(1) infinite;
+  transition: transform 0.1s;
 }
-.avp-arrow:hover { border-color: #ffd04a; }
-.avp-arrow:active { transform: scale(0.93); }
+.avp-arrow:nth-child(2) { animation-delay: -0.2s; }
+.avp-arrow:nth-child(3) { animation-delay: -0.4s; }
+.avp-arrow:hover { transform: scale(1.15); }
+.avp-arrow:active { transform: scale(0.85); }
+
 .avp-arrow svg {
-  width: 14px;
-  height: 14px;
-  stroke: currentColor;
-  stroke-width: 3.5;
+  width: 38px;
+  height: 38px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+.avp-arrow path {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* thick black border around a white chevron, like skribbl */
+.avp-arrow .outline { stroke: #101614; stroke-width: 6; }
+.avp-arrow .fill { stroke: #f3f0e6; stroke-width: 2.6; transition: stroke 0.12s; }
+.avp-arrow:hover .fill { stroke: #ffc94a; }
 
-/* Randomize: avatar ke neeche, beech mein, alag pill button */
+@keyframes arrow-shiver {
+  0%  { rotate: -4deg; translate: 0 0; }
+  33% { rotate: 3deg;  translate: 1px -1px; }
+  66% { rotate: -2deg; translate: -1px 1px; }
+}
+
+/* Randomize dice: button stays still, only the icon moves */
 .avp-dice {
   position: absolute;
   left: 50%;
-  bottom: -40px;
+  bottom: -48px;
   transform: translateX(-50%);
-  height: 32px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1.5px solid #526b60;
-  background: transparent;
-  color: #9eada3;
-  font: 600 14px Nunito, sans-serif;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  line-height: 1;
   cursor: pointer;
-  white-space: nowrap;
-  transition: border-color 0.15s, color 0.15s;
 }
-.avp-dice:hover { border-color: #f17d6b; color: #f3f0e6; }
+.avp-dice__icon {
+  display: block;
+  font-size: 30px;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.4));
+  animation: arrow-shiver 0.7s steps(1) infinite;
+}
+.avp-dice:hover .avp-dice__icon {
+  animation: dice-roll 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
+}
+.avp-dice:active .avp-dice__icon { scale: 0.85; }
+@keyframes dice-roll {
+  from { rotate: 0deg; }
+  to   { rotate: 360deg; }
+}
 
 .avp-arrow:focus-visible,
 .avp-dice:focus-visible {
   outline: 3px solid #f3f0e6;
   outline-offset: 3px;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avp-big, .avp-arrow, .avp-dice__icon { animation: none; }
 }

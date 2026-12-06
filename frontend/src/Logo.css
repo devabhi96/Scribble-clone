@@ -35,3 +35,20 @@
 .logo--sm .logo__line {
   max-width: 150px;
 }
+
+/* black outline around the letters, like skribbl */
+.logo--lg .logo__text {
+  --o: #101614;
+  text-shadow:
+    3.5px 0 0 var(--o), 3px 1.75px 0 var(--o), 1.75px 3px 0 var(--o),
+    0 3.5px 0 var(--o), -1.75px 3px 0 var(--o), -3px 1.75px 0 var(--o),
+    -3.5px 0 0 var(--o), -3px -1.75px 0 var(--o), -1.75px -3px 0 var(--o),
+    0 -3.5px 0 var(--o), 1.75px -3px 0 var(--o), 3px -1.75px 0 var(--o),
+    0 6px 0 var(--o);                 /* thick bottom edge */
+}
+.logo--sm .logo__text {
+  --o: #101614;
+  text-shadow:
+    1.5px 1.5px 0 var(--o), -1.5px 1.5px 0 var(--o),
+    1.5px -1.5px 0 var(--o), -1.5px -1.5px 0 var(--o), 0 3px 0 var(--o);
+}
